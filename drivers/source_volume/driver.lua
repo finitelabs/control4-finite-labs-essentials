@@ -309,7 +309,7 @@ end
 --- @field name string
 --- @field room string|nil The device's own room.
 
---- Add a room's watch and listen sources not yet seen. Like the room's own lists, less the special audio entries,
+--- Add a room's watch and listen sources not yet seen. Like the room's own lists, less the special entries,
 --- the digital audio clients and the music library drivers, which are never a source that plays.
 --- @param room integer
 --- @param found SourceVolumeSource[]
@@ -323,8 +323,14 @@ local function addRoomSources(room, found, seen)
     for _, source in ipairs(sources) do
       local id = tointeger(Select(source, "id"))
       local kind = Select(source, "type")
-      local device = id and not seen[id] and GetDevice(id)
-      if device and kind ~= "SPECIAL_AUDIO" and kind ~= "DIGITAL_AUDIO_CLIENT" then
+      -- A special entry, such as Zones, Now Playing or Screens & Lifts, is no device, and looking it up logs a warning.
+      local device = id
+        and not seen[id]
+        and kind ~= "SPECIAL_AUDIO"
+        and kind ~= "SPECIAL_VIDEO"
+        and kind ~= "DIGITAL_AUDIO_CLIENT"
+        and GetDevice(id)
+      if device then
         local library = false
         for _, protocol in pairs(device.protocol or {}) do
           library = library or protocol.driverFileName == "AddMusic.c4z" or protocol.driverFileName == "MyMusic.c4z"
