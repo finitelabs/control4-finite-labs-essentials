@@ -292,9 +292,12 @@ Monitoring is Enabled.
 # <span style="color:#059669">How It Works</span>
 
 The driver watches its room's selected source, power, volume and volume device.
-It waits until the room has been quiet for two seconds after a change, so that
-Control4 has finished selecting the source and applying any default volume, and
-then acts.
+A new source plays at whatever level the room already has, so when the source
+changes in a room that is already on, the driver acts a quarter of a second
+later, once the room has written the rest of the change. It looks again when the
+room has been quiet for two seconds, so that Control4 has finished selecting the
+source and applying any default volume. A room turning on is left to that second
+look, since its amplifier may still be starting up.
 
 **A picked source starts.** The driver saves the room's volume and sets the
 source's volume with the same command as the room's volume slider. If the level
@@ -333,12 +336,20 @@ order, so each source keeps its level.
 
 ## Known Limits
 
+- Control4 switches the amplifier's input before it tells a driver about the new
+  source. The driver sends the new level about a third of a second later, so the
+  new source plays that long at the level the room had before, plus the time the
+  amplifier takes to change. A room turning on waits about two seconds.
+
 - The driver acts only on the room it is in. Add one Source Volume to each room
   that needs it.
+
 - A room whose volume is linked to other rooms moves them together, so the fixed
   level reaches the linked rooms too.
+
 - Services inside Digital Media, such as a streaming service, share one device.
   Digital Media can be picked as a whole, but not one service within it.
+
 - A volume device that takes only volume up and down can't be set to a level,
   and the driver leaves that room alone.
 

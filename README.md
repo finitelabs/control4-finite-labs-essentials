@@ -240,6 +240,15 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Removed
 -->
 
+## v20261204 - 2026-12-04
+
+### Fixed
+
+- Fixed Source Volume playing a new source at the old level for two seconds or
+  more. A source that takes over from a picked source, such as AirPlay starting
+  in a room held at a fixed volume, now gets its own level back about a third of
+  a second after it starts, and a picked source gets its fixed level as quickly.
+
 ## v20261127 - 2026-11-27
 
 ### Changed
