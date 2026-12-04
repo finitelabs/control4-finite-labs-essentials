@@ -248,6 +248,9 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
   more. A source that takes over from a picked source, such as AirPlay starting
   in a room held at a fixed volume, now gets its own level back about a third of
   a second after it starts, and a picked source gets its fixed level as quickly.
+- Fixed Source Volume filling the log with "Unknown device" warnings on every
+  source change. It no longer looks up a room's Zones, Now Playing and Screens &
+  Lifts entries as if they were devices.
 
 ## v20261127 - 2026-11-27
 

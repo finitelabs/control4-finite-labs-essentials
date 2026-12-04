@@ -30,15 +30,29 @@ ShimSetDevices({
 
 --- The room's sources, as the room answers GET_WATCH_DEVICES and GET_LISTEN_DEVICES.
 local sourceLists = {
-  GET_WATCH_DEVICES = "<sources><source><id>9</id><type>VIDEO_SELECTION</type></source></sources>",
+  GET_WATCH_DEVICES = "<sources>"
+    .. "<source><id>4294966307</id><type>SPECIAL_VIDEO</type></source>"
+    .. "<source><id>9</id><type>VIDEO_SELECTION</type></source>"
+    .. "</sources>",
   GET_LISTEN_DEVICES = "<sources>"
     .. "<source><id>4294966298</id><type>SPECIAL_AUDIO</type></source>"
+    .. "<source><id>4294966299</id><type>SPECIAL_AUDIO</type></source>"
     .. "<source><id>9</id><type>AUDIO_SELECTION</type></source>"
     .. "<source><id>20</id><type>AUDIO_SELECTION</type></source>"
     .. "<source><id>30</id><type>DIGITAL_AUDIO_SERVER</type></source>"
     .. "<source><id>100002</id><type>DIGITAL_AUDIO_CLIENT</type></source>"
     .. "</sources>",
 }
+
+--- Every device ID the driver has asked the controller about.
+local lookedUp = {}
+local realGetDevices = C4.GetDevices
+function C4:GetDevices(filter)
+  for id in string.gmatch((filter or {}).DeviceIds or "", "([^,]+)") do
+    lookedUp[id] = true
+  end
+  return realGetDevices(self, filter)
+end
 
 --- Each Source list as the driver last filled it: { list = "a,b", value = "a" }.
 local lists = {}
@@ -146,6 +160,13 @@ T.eq("Group 1's value", lists["Group 1 Sources"].value, "(Select)")
 T.eq("Group 1 Volume", Properties["Group 1 Volume"], "60")
 T.eq("Group 2", lists["Group 2 Sources"].list, "(Select)," .. REFRESH .. ",[  ] AirPlay Office (20),[  ] Computer (9)")
 T.eq("the old Source 1 is cleared", Properties["Source 1"], "(Select)")
+
+T.section("source_volume: the room's special entries, such as Zones, are never looked up as devices")
+T.falsy("Zones", lookedUp["4294966298"])
+T.falsy("Now Playing", lookedUp["4294966299"])
+T.falsy("Screens & Lifts", lookedUp["4294966307"])
+T.falsy("the digital audio client", lookedUp["100002"])
+T.truthy("a real source is", lookedUp["20"])
 
 T.section("source_volume: each group shows once the one before it has a source, and the old slots never")
 T.eq("Group 1", attribs["Group 1 Sources"], 0)
