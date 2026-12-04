@@ -143,6 +143,24 @@ T.eq(
   "set 60; fixed 9@60; set 25; restored 25"
 )
 
+T.section("a level set by something else just after the restore wins")
+T.eq("programming sets 25 for AirPlay after 35 is put back: 35 is not sent again", (session({
+  { 0, room(AIRPLAY, 35) },
+  { 10, room(COMPUTER, 35) },
+  { 11, room(COMPUTER, 60) },
+  { 90, room(AIRPLAY, 60) },
+  { 91, room(AIRPLAY, 25) },
+  { 94, room(AIRPLAY, 25) },
+  { 98, room(AIRPLAY, 25) },
+})), "set 60; fixed 9@60; set 35; restored 35")
+T.eq("a level put back that doesn't arrive is still sent once more", (session({
+  { 0, room(AIRPLAY, 35) },
+  { 10, room(COMPUTER, 35) },
+  { 11, room(COMPUTER, 60) },
+  { 90, room(AIRPLAY, 60) },
+  { 94, room(AIRPLAY, 60) },
+})), "set 60; fixed 9@60; set 35; restored 35; set 35")
+
 T.section("the room turned off under the picked source")
 T.eq("off, then on with AirPlay: the level from before comes back", (session({
   { 0, room(AIRPLAY, 35) },

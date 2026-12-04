@@ -70,6 +70,11 @@ local SLOTS = 8
 --- @type integer
 local SETTLE_MS = 2 * ONE_SECOND
 
+--- A new source plays at the level the room already has, so a source change in a room that is on is also read as soon
+--- as the room's writes for it have been quiet this long, and the settled read follows.
+--- @type integer
+local SWITCH_MS = 250
+
 local PERSIST_STATE = "VolumeState"
 local PERSIST_GROUPS = "VolumeGroups"
 
@@ -137,6 +142,10 @@ end
 local function optionSource(option)
   return tointeger(string.match(option or "", "%((%d+)%)$"))
 end
+
+--- Whether a source change is waiting for its quick read.
+--- @type boolean
+local switching = false
 
 --- The groups with no source checked.
 --- @return integer[][]
@@ -452,6 +461,14 @@ local function watchRoom()
   watchedRoom = room
   for _, id in ipairs(ROOM_VARIABLES) do
     RegisterVariableListener(room, id, function()
+      -- A room turning on is left to the settled read: its amplifier may still be starting up.
+      if switching or (id == VAR_SELECTED_DEVICE and not state.off) then
+        switching = true
+        SetTimer("Switch", SWITCH_MS, function()
+          switching = false
+          evaluate()
+        end)
+      end
       SetTimer("Settle", SETTLE_MS, function()
         evaluate()
       end)
@@ -533,6 +550,7 @@ function OnDriverInit()
     end
   end
   watchedRoom = nil
+  switching = false
   notice = nil
   lastSource = nil
   lastLists = nil
@@ -576,6 +594,8 @@ function OnDriverLateInit()
   --#ifdef DRIVERCENTRAL
   drivercentral:startGate(function(active)
     if not active then
+      CancelTimer("Switch")
+      switching = false
       CancelTimer("Settle")
       CancelTimer("Follow")
       UpdateProperty("Driver Status", drivercentral.UNLICENSED_STATUS)
@@ -748,6 +768,8 @@ function EC.Reset_Driver(params)
   end
   log:print("Resetting driver to initial state")
 
+  CancelTimer("Switch")
+  switching = false
   CancelTimer("Settle")
   CancelTimer("Follow")
   values:reset()

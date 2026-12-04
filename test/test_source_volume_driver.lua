@@ -255,4 +255,77 @@ T.section("source_volume: a room that is off")
 T.eq("off", room(0, -1), "")
 T.eq("Room Status", Properties["Room Status"], "Room is off")
 
+--- Director writes one room variable and tells the driver, with no time passing.
+local function write(id, value)
+  H.deviceVars[ROOM][id] = tostring(value)
+  OnWatchedVariableChanged(ROOM, id, tostring(value))
+end
+
+--- Only the read that follows a source or power change, before the room settles.
+local function quickRead()
+  return told(function()
+    ShimFireTimers("Switch")
+  end)
+end
+
+T.section("source_volume: AirPlay taking over from the picked source gets its level back before the room settles")
+room(AIRPLAY, 35)
+room(COMPUTER, 35)
+room(COMPUTER, 60)
+-- AirPlay starts playing at the computer's 60 the moment Director selects it.
+write(1000, AIRPLAY)
+T.eq("read as soon as the switch is written", quickRead(), "set 35; event Volume Restored")
+T.eq("the level arrives and the room settles: nothing more", room(AIRPLAY, 35), "")
+
+T.section("source_volume: the picked source gets its level before the room settles")
+write(1000, COMPUTER)
+T.eq("read as soon as the switch is written", quickRead(), "set 60; event Fixed Volume Set")
+T.eq("the level arrives and the room settles: nothing more", room(COMPUTER, 60), "")
+
+T.section("source_volume: a level programming sets as the switch is written still wins")
+write(1000, AIRPLAY)
+write(1011, 25)
+T.eq("the quick read sees 25 and leaves it", quickRead(), "")
+T.eq("the room settles: nothing more", room(AIRPLAY, 25), "")
+T.eq("Saved Volume", tonumber(Variables["Saved Volume"]), -1)
+
+T.section("source_volume: a level programming sets just after the quick restore wins")
+room(COMPUTER, 25)
+room(COMPUTER, 60)
+write(1000, AIRPLAY)
+T.eq("the quick read puts 25 back", quickRead(), "set 25; event Volume Restored")
+write(1011, 30)
+T.eq(
+  "programming's 30 lands, and 25 is never sent again",
+  told(function()
+    wait(2)
+    wait(4)
+    wait(4)
+  end),
+  ""
+)
+T.eq("Room Status", Properties["Room Status"], "Not holding: AirPlay, Office is not picked")
+
+T.section("source_volume: a room turning on is left to the settled read")
+room(COMPUTER, 30)
+room(COMPUTER, 60)
+room(0, -1)
+setRoom(AIRPLAY, 60)
+OnWatchedVariableChanged(ROOM, 1010, "1")
+OnWatchedVariableChanged(ROOM, 1000, tostring(AIRPLAY))
+T.eq("no quick read while the amplifier may be starting", quickRead(), "")
+T.eq(
+  "the settled read puts 30 back",
+  told(function()
+    wait(2)
+  end),
+  "set 30; event Volume Restored"
+)
+room(AIRPLAY, 30)
+
+T.section("source_volume: a volume change alone waits for the room to settle")
+write(1011, 30)
+T.eq("no quick read", quickRead(), "")
+T.eq("no switch is pending", Timer.Switch, nil)
+
 T.finish()

@@ -1,8 +1,8 @@
 -- Decides when a room's volume is set to a picked source's fixed level and
 -- when the level from before is put back. A pure state machine: it calls
 -- nothing in Control4, keeps no timers and stores nothing. The driver feeds it
--- a settled snapshot of its room with the current time in seconds, and sends
--- the levels it returns.
+-- a snapshot of its room with the current time in seconds, and sends the
+-- levels it returns.
 --
 -- Levels are kept per volume device, because a room may use one device for
 -- audio sources and another for video. A level is only ever put back on a
@@ -82,9 +82,9 @@ local function key(id)
   return tostring(id)
 end
 
---- Send a level and remember it until the room shows it.
-local function send(state, changes, source, device, level, now)
-  state.sent = { source = source, device = device, level = level, at = now, retried = false }
+--- Send a level and remember it until the room shows it. A level put back names the level it replaces in `from`.
+local function send(state, changes, source, device, level, now, from)
+  state.sent = { source = source, device = device, level = level, at = now, retried = false, from = from }
   changes[#changes + 1] = { type = Tracker.Change.SET, level = level }
 end
 
@@ -99,6 +99,12 @@ local function followSent(state, room, now, changes)
     return false
   end
   if room.volume == sent.level then
+    state.sent = nil
+    return false
+  end
+  -- The driver reads a switch at once, so a level programming sets for the new source can land after the one put
+  -- back. It wins, and the level put back is not sent again.
+  if sent.from ~= nil and known(room.volume) and room.volume ~= sent.from then
     state.sent = nil
     return false
   end
@@ -206,7 +212,7 @@ function Tracker.update(state, settings, room, now)
     end
     if room.discrete and room.volume == held then
       if room.volume ~= saved then
-        send(state, changes, source, room.volumeDevice, saved, now)
+        send(state, changes, source, room.volumeDevice, saved, now, held)
       end
       changes[#changes + 1] = { type = Tracker.Change.RESTORED, level = saved }
       state.last[device] = saved
