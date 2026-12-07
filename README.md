@@ -244,6 +244,8 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 
 ### Fixed
 
+- Fixed Network Requests holding on to a network binding after each UDP or
+  Wake-on-LAN send. The binding is now released two seconds after the send.
 - Fixed the Prerelease Update Channel installing an older release when a newer
   beta was out.
 - Fixed Update Drivers going back to an older release after Update Channel was
