@@ -368,7 +368,7 @@ end
 -- number of sources at one level, and a room that joins another room's session.
 do
   -- The part above left its driver's timers running, its groups and state in persist and its devices in lib.utils'
-  -- cache; this part starts from none, as its own file did.
+  -- cache; this part starts from none.
   KillAllTimers()
   ShimPersistLand()
   C4:PersistDeleteValue("VolumeGroups")
