@@ -18,11 +18,14 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Removed
 -->
 
-<!-- #ifdef OSS -->
-
 ## Unreleased
 
 ### Fixed
+
+- Fixed Network Requests holding on to a network binding after each UDP or
+  Wake-on-LAN send. The binding is now released two seconds after the send.
+
+<!-- #ifdef OSS -->
 
 - Fixed the Prerelease Update Channel installing an older release when a newer
   beta was out.

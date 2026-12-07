@@ -547,7 +547,9 @@ local function sendUdp(config, overrides)
     SetTimer("UdpClose::" .. tostring(binding), 2 * ONE_SECOND, function()
       pcall(function()
         C4:NetDisconnect(binding, port)
-        C4:DestroyNetworkConnection(binding)
+        -- DriverWorks has no call that destroys a connection, and the controller
+        -- re-resolves a host every few minutes: an empty host is what frees it.
+        C4:CreateNetworkConnection(binding, "")
       end)
     end)
   end)
