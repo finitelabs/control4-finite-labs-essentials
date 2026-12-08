@@ -4,6 +4,8 @@
 // way. Everything is on one object, Kit, so a page's own function of the same name never replaces the kit's.
 //   Kit.connectDriver(options)        pushes from the driver, by command, each one object; the live-link banner
 //   Kit.sendCommand(command, params)  a command to the driver's UIR handlers
+//   Kit.getJson(path)                 an authenticated JSON read on this controller; rejects on failure
+//                                     or without a controller session. Reads have no demo answer.
 //   Kit.call(command, params, answer, ms)  a command, then its answer push: the push's object, or null in time
 //   Kit.follow(itemId)                another item on the same link: its pushes, commands and calls
 //   Kit.initTabs(onSwitch, options)   the page's tabs, the bar shown from two; Kit.setTabs(list, active) for a set
@@ -94,6 +96,19 @@ var Kit = (function () {
         console.error("API error:", method, path, e);
         return null;
       });
+  }
+
+  async function getJson(path) {
+    if (!apiHost || !apiToken || typeof path !== "string" || path.charAt(0) !== "/" || path.startsWith("//")) {
+      throw new Error("A controller read needs a session and a relative path");
+    }
+    var origin = new URL(apiOrigin());
+    var url = new URL(path, origin);
+    if (url.origin !== origin.origin) throw new Error("The request must stay on this controller");
+
+    var response = await fetch(url.href, { headers: { Authorization: "Bearer " + apiToken }, redirect: "error" });
+    if (!response.ok) throw new Error("Controller request failed: HTTP " + response.status);
+    return response.json();
   }
 
   // UTF-8, since btoa takes only Latin-1, broken by a newline every 76 characters: the broker's cost grows with the
@@ -655,6 +670,7 @@ var Kit = (function () {
     str: str,
     esc: esc,
     ago: ago,
+    getJson: getJson,
     sendCommand: sendCommand,
     call: call,
     follow: follow,
