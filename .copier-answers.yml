@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: v0.10.7
+_commit: v0.10.9
 _src_path: git@github.com:finitelabs/control4-driver-template.git
 cloud_diagnostics: true
 dc_pid: 988
@@ -11,6 +11,7 @@ extra_build_secrets: ''
 extra_required_checks: ''
 github_org: finitelabs
 icon_style: shaped
+numbered_releases: false
 primary_color: '#059669'
 project_description: Finite Labs Essentials — a collection of independent Control4
     drivers that extend your system with advanced management capabilities.

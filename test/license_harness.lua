@@ -144,7 +144,8 @@ local function install()
   C4.DestroyServer = C4.DestroyServer or function() end
   C4.ServerSend = C4.ServerSend or function() end
   C4.ServerCloseClient = C4.ServerCloseClient or function() end
-  C4.GetControllerNetworkAddress = C4.GetControllerNetworkAddress or function()
+  -- The shim answers 10.0.0.1; these tests read the documentation range's address.
+  C4.GetControllerNetworkAddress = function()
     return "198.51.100.2"
   end
   function C4:GetProjectProperty(name)
