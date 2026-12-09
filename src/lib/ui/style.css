@@ -358,6 +358,11 @@ tbody tr:last-child td { border-bottom: none; }
 .kit-props .pgroup { font-size: 11px; font-weight: 600; color: var(--text); margin: 14px 0 6px; }
 .kit-props .pgroup:first-child { margin-top: 0; }
 .kit-props .pfields { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-.kit-props .pfields > div { min-width: 0; }
+.kit-props .pfields > div, .kit-props .pfields > form { min-width: 0; }
+.kit-props .property-entry { display: flex; align-items: start; gap: 6px; }
+.kit-props .property-entry input, .kit-props .property-entry select { min-width: 0; flex: 1; }
+.kit-props .property-entry button { flex: none; }
+.kit-props .readout { overflow-wrap: anywhere; }
+.kit-props .readout dt { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; font-weight: 500; }
 .kit-props .pdesc { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
 .kit-props .perror { color: var(--danger); font-size: 11px; margin-top: 3px; }
