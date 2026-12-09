@@ -27,6 +27,8 @@ local SHOWN_TYPES = { LIST = true, STRING = true, RANGED_INTEGER = true }
 --- @field minimum? integer A ranged integer's lowest value.
 --- @field maximum? integer A ranged integer's highest value.
 --- @field logLevels? boolean Set on Log Level, whose choices come from the logger.
+--- @field choice_labels? table<string, string> A label the card shows for a choice; the choice is still the value
+---   set. A driver adds it by overriding `list` on its instance, which `serve` calls.
 
 --- @class TabProperties
 --- @field private _config TabProperty[]|nil The properties the tab shows, read once from driver.xml.

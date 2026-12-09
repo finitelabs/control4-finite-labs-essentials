@@ -24,6 +24,11 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 
 - Fixed Network Requests holding on to a network binding after each UDP or
   Wake-on-LAN send. The binding is now released two seconds after the send.
+- Fixed the Settings tab clearing a typed setting when the driver turned it
+  down. The typed value now stays, with the reason under it, so it can be
+  corrected.
+- Fixed the Settings tab showing old values after a setting changed elsewhere
+  while one of its fields was selected.
 
 <!-- #ifdef OSS -->
 
