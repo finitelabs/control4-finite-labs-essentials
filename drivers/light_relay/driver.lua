@@ -105,7 +105,7 @@ function OnDriverLateInit()
   UpdateProperty("Driver Status", "Ready")
 
   --#ifdef DRIVERCENTRAL
-  drivercentral:startGate(function(active)
+  drivercentral:startGate(diagnostics:wrap(function(active)
     if not active then
       UpdateProperty("Driver Status", drivercentral.UNLICENSED_STATUS)
       return
@@ -119,7 +119,7 @@ function OnDriverLateInit()
         SendToProxy(relayBinding.bindingId, on and "STATE_CLOSED" or "STATE_OPENED", {}, "NOTIFY")
       end
     end
-  end)
+  end, "LicenseGate"))
   --#endif
 end
 

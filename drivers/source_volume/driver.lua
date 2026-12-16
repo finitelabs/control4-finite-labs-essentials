@@ -598,7 +598,7 @@ function OnDriverLateInit()
   evaluate()
 
   --#ifdef DRIVERCENTRAL
-  drivercentral:startGate(function(active)
+  drivercentral:startGate(diagnostics:wrap(function(active)
     if not active then
       CancelTimer("Switch")
       switching = false
@@ -609,7 +609,7 @@ function OnDriverLateInit()
     end
     UpdateProperty("Driver Status", "Ready")
     evaluate()
-  end)
+  end, "LicenseGate"))
   --#endif
 end
 
