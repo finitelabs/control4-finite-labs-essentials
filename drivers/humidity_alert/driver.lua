@@ -258,6 +258,7 @@ local function tellContact(asState)
   end
   lastContactState = state.active
   local command
+  -- CLOSED and OPENED run the sensor's programming even for a state its proxy already shows.
   if gInitialized and not asState then
     command = state.active and "CLOSED" or "OPENED"
   else
