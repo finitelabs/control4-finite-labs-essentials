@@ -1113,7 +1113,7 @@ function OnDriverLateInit()
   requestReadings()
 
   --#ifdef DRIVERCENTRAL
-  drivercentral:startGate(function(active)
+  drivercentral:startGate(diagnostics:wrap(function(active)
     if not active then
       -- A device that programming turned on must be turned off: end the alert, and say nothing else.
       if state.active then
@@ -1127,7 +1127,7 @@ function OnDriverLateInit()
     tellContact(true)
     showStatus()
     requestReadings()
-  end)
+  end, "LicenseGate"))
   --#endif
 end
 
