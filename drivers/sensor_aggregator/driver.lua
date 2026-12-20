@@ -710,8 +710,16 @@ function OnDriverLateInit()
 
   -- Fire OnPropertyChanged for all properties (triggers reconciliation)
   -- The router runs each handler in its own xpcall and reports its error, so the rest still run.
-  for p, _ in pairs(Properties) do
+  -- The inputs go first in a fixed order, as Composer lists connections in the order they were made.
+  local first = {}
+  for _, p in ipairs({ "Temperature Inputs", "Humidity Inputs", "Contact Inputs" }) do
+    first[p] = true
     OnPropertyChanged(p)
+  end
+  for p, _ in pairs(Properties) do
+    if not first[p] then
+      OnPropertyChanged(p)
+    end
   end
 
   --#ifndef DRIVERCENTRAL

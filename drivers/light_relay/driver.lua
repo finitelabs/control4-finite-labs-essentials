@@ -244,8 +244,17 @@ function OPC.Convert_Lights_To_Relays(propertyValue)
     UnregisterVariableListener(previousLightDeviceId, 1000)
   end
 
-  -- Configure relay for all selected lights
-  for lightDeviceId, lightDevice in pairs(currentLights) do
+  -- Configure relay for all selected lights, by name, as Composer lists connections in the order they were made
+  local lightIds = TableKeys(currentLights)
+  table.sort(lightIds, function(a, b)
+    local x, y = currentLights[a].displayName or "", currentLights[b].displayName or ""
+    if x ~= y then
+      return x < y
+    end
+    return a < b
+  end)
+  for _, lightDeviceId in ipairs(lightIds) do
+    local lightDevice = currentLights[lightDeviceId]
     log:info("Configuring relay connection for light %s", lightDevice.displayName)
     local relayBinding =
       bindings:getOrAddDynamicBinding(NS_RELAY, lightDeviceId, "CONTROL", true, lightDevice.displayName, "RELAY")

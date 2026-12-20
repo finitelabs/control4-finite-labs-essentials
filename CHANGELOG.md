@@ -29,6 +29,10 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
   corrected.
 - Fixed the Settings tab showing old values after a setting changed elsewhere
   while one of its fields was selected.
+- Fixed the Light Relay listing its relay connections in a random order when
+  several lights were picked at once. They are now listed by light name.
+- Fixed a new Sensor Aggregator sometimes listing its humidity connections
+  before its temperature connections.
 
 <!-- #ifdef OSS -->
 
