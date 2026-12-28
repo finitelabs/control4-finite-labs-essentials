@@ -676,6 +676,31 @@ do
   removedLate:unsubscribeExpression("removed")
   SetTimer = realSetTimer -- luacheck: ignore
 
+  T.section("A referenced variable's driver updates")
+  do
+    local listen, stop = C4.RegisterVariableListener, C4.UnregisterVariableListener
+    local system, unsystem = C4.RegisterSystemEvent, C4.UnregisterSystemEvent
+    package.loaded["lib.expressions"], package.loaded["lib.variable-listeners"] = nil, nil
+    Expressions = require("lib.expressions")
+    local director = require("variable_fake").install({
+      [600] = { variables = { ["1131"] = { name = "TEMPERATURE_C", value = "21" } } },
+    })
+    local engine, recomputed = newEngine({ warm = { template = "PARAM{600,1131} * 2", auto = true } })
+    engine:subscribeExpression("warm")
+    ShimFireTimers("ExprDebounce::warm")
+    recomputed.warm = 0
+    director.rebuild(600, 1131, "0")
+    ShimFireTimers("ExprDebounce::warm")
+    T.eq("the placeholder it comes back with recomputes nothing", recomputed.warm, 0)
+    director.set(600, 1131, "22")
+    ShimFireTimers("ExprDebounce::warm")
+    T.eq("its next value does", recomputed.warm, 1)
+    engine:unsubscribeExpression("warm")
+    C4.RegisterVariableListener, C4.UnregisterVariableListener = listen, stop
+    C4.RegisterSystemEvent, C4.UnregisterSystemEvent = system, unsystem
+    setDevices()
+  end
+
   T.section("compileError reads a text as evaluate does")
   T.truthy("two tokens in a row can't compile", Expressions.compileError("PARAM{1,2}PARAM{3,4}"))
   T.eq("one token compiles", Expressions.compileError("PARAM{1,2} + 1"), nil)
