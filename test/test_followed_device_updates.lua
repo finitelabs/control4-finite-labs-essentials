@@ -72,6 +72,20 @@ for _, case in ipairs(CASES) do
   end
 end
 
+T.section("light_relay: a light that comes back as it was")
+do
+  H.load("light_relay", H.LICENSED, { ["Convert Lights To Relays"] = tostring(LIGHT) })
+  OnWatchedVariableChanged(LIGHT, 1000, "1")
+  local told = {}
+  function SendToProxy(_, command)
+    told[#told + 1] = command
+  end
+  OnWatchedVariableChanged(LIGHT, 1000, "1")
+  T.eq("sends no relay event", told, {})
+  OnWatchedVariableChanged(LIGHT, 1000, "0")
+  T.eq("and its next change does", told, { "OPENED" })
+end
+
 if H.gate and H.gate._timer then
   H.gate._timer:Cancel()
 end
