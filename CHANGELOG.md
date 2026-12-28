@@ -31,6 +31,8 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
   while one of its fields was selected.
 - Fixed the Light Relay listing its relay connections in a random order when
   several lights were picked at once. They are now listed by light name.
+- Fixed Variable Expressions keeping an old result after a driver it reads from
+  updated, until it was restarted. It now follows the new values.
 - Fixed a new Sensor Aggregator sometimes listing its humidity connections
   before its temperature connections.
 

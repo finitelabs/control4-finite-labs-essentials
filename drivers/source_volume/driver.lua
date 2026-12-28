@@ -15,6 +15,7 @@ local persist = require("lib.persist")
 local constants = require("constants")
 local Tracker = require("source_volume.tracker")
 local updateSettings = require("lib.update-settings")
+local variableListeners = require("lib.variable-listeners")
 --#ifdef DRIVERCENTRAL
 local drivercentral = require("lib.drivercentral")
 local supportCode = require("lib.support-code")
@@ -466,7 +467,7 @@ local function watchRoom()
   end
   watchedRoom = room
   for _, id in ipairs(ROOM_VARIABLES) do
-    RegisterVariableListener(room, id, function()
+    variableListeners.register(room, id, function()
       -- A room turning on is left to the settled read: its amplifier may still be starting up.
       if switching or (id == VAR_SELECTED_DEVICE and not state.off) then
         switching = true

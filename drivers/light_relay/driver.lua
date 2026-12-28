@@ -14,6 +14,7 @@ local bindings = require("lib.bindings")
 local persist = require("lib.persist")
 local constants = require("constants")
 local updateSettings = require("lib.update-settings")
+local variableListeners = require("lib.variable-listeners")
 --#ifdef DRIVERCENTRAL
 local drivercentral = require("lib.drivercentral")
 local supportCode = require("lib.support-code")
@@ -283,7 +284,7 @@ function OPC.Convert_Lights_To_Relays(propertyValue)
       end
     end
     local isInitial = true
-    RegisterVariableListener(lightDeviceId, 1000, function(_, _, strValue)
+    variableListeners.register(lightDeviceId, 1000, function(_, _, strValue)
       if not licensed() then
         isInitial = false
         return
