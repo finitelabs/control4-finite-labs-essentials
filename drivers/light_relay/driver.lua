@@ -14,6 +14,7 @@ local bindings = require("lib.bindings")
 local persist = require("lib.persist")
 local constants = require("constants")
 local updateSettings = require("lib.update-settings")
+local variableListeners = require("lib.variable-listeners")
 --#ifdef DRIVERCENTRAL
 local drivercentral = require("lib.drivercentral")
 local supportCode = require("lib.support-code")
@@ -283,12 +284,19 @@ function OPC.Convert_Lights_To_Relays(propertyValue)
       end
     end
     local isInitial = true
-    RegisterVariableListener(lightDeviceId, 1000, function(_, _, strValue)
+    local wasOn
+    variableListeners.register(lightDeviceId, 1000, function(_, _, strValue)
+      local isOn = toboolean(strValue)
+      -- A light whose driver updated is heard again with the state it already had, which is no relay event.
+      if isOn == wasOn then
+        return
+      end
+      wasOn = isOn
       if not licensed() then
         isInitial = false
         return
       end
-      if toboolean(strValue) then
+      if isOn then
         if not isInitial then
           log:info("Light %s state changed to ON", lightDevice.displayName)
           SendToProxy(relayBinding.bindingId, "CLOSED", {}, "NOTIFY")

@@ -17,6 +17,7 @@ local constants = require("constants")
 local Detector = require("humidity.detector")
 local Psychro = require("humidity.psychro")
 local updateSettings = require("lib.update-settings")
+local variableListeners = require("lib.variable-listeners")
 --#ifdef DRIVERCENTRAL
 local drivercentral = require("lib.drivercentral")
 local supportCode = require("lib.support-code")
@@ -442,9 +443,9 @@ local function watchTimer(deviceId, name)
   local function changed()
     SetTimer(TIMER_SETTLE_PREFIX .. key, TIMER_SETTLE, settled)
   end
-  RegisterVariableListener(deviceId, VAR_TIMER_RUNTIME, changed)
-  RegisterVariableListener(deviceId, VAR_TIMER_COUNTDOWN, changed)
-  RegisterVariableListener(deviceId, VAR_TIMER_STATE, changed)
+  variableListeners.register(deviceId, VAR_TIMER_RUNTIME, changed)
+  variableListeners.register(deviceId, VAR_TIMER_COUNTDOWN, changed)
+  variableListeners.register(deviceId, VAR_TIMER_STATE, changed)
 end
 
 --- Watch a light or a fan controller as a switched device.
@@ -457,7 +458,7 @@ local function watchSwitch(deviceId, name)
     name = name,
     on = toboolean(C4:GetDeviceVariable(deviceId, VAR_DEVICE_ON)),
   }
-  RegisterVariableListener(deviceId, VAR_DEVICE_ON, function(_, _, strValue)
+  variableListeners.register(deviceId, VAR_DEVICE_ON, function(_, _, strValue)
     onDeviceState(key, toboolean(strValue), true)
   end)
 end
