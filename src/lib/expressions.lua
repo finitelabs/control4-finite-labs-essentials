@@ -15,6 +15,7 @@
 
 local log = require("lib.logging")
 local sandbox = require("lib.expression-sandbox")
+local variableListeners = require("lib.variable-listeners")
 
 require("drivers-common-public.global.handlers")
 require("drivers-common-public.global.timer")
@@ -526,7 +527,7 @@ function Expressions:_registerListener(key)
   if not deviceId or not variableId then
     return
   end
-  RegisterVariableListener(deviceId, variableId, function(devId, varId, _value)
+  variableListeners.register(deviceId, variableId, function(devId, varId, _value)
     self:_onVariableChanged(devId, varId)
   end)
   log:info("Watching variable %s", key)
